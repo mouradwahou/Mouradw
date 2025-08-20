@@ -1,144 +1,570 @@
 # Mouradw
-موقع قسمي رائع ومسهلا يساعد التلاميذ
-<!DOCTYPE html>
-<html lang="ar">
+موقع قسمي رائع ومسهلا يساعد التلاميذ<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تطبيق القسم</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مواعيد قسمي</title>
+<style>
+  :root{
+    --bg:#f7f9fc;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#475569;
+    --brand:#2563eb;
+    --brand-2:#22c55e;
+    --brand-3:#f59e0b;
+    --brand-4:#a855f7;
+    --line:#e5e7eb;
+    --shadow:0 10px 25px rgba(2, 6, 23, .08);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Tahoma,Arial,sans-serif;
+    display:flex;min-height:100vh;flex-direction:column;
+  }
+  .container{max-width:980px;margin:0 auto;padding:24px;flex:1;width:100%}
+
+  /* Hero */
+  .hero{
+    background:radial-gradient(1200px 400px at 90% -150px,#c7d2fe33,transparent),
+               radial-gradient(1000px 380px at -10% -120px,#86efac33,transparent),
+               linear-gradient(180deg,#ffffff, #f8fafc);
+    border:1px solid var(--line);
+    border-radius:28px;padding:28px 22px; box-shadow:var(--shadow);
+  }
+  .hero-top{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between
+  }
+  .brand-badge{
+    display:flex;align-items:center;gap:12px
+  }
+  .brand-icon{
+    width:58px;height:58px;border-radius:16px;background:
+      radial-gradient(60px 60px at 55% 40%, #fff, #e0f2fe 60%, #dbeafe 100%);
+    display:grid;place-items:center; box-shadow:0 8px 20px #00000012;border:1px solid #e2e8f0;
+    position:relative;overflow:hidden;
+  }
+  .brand-icon::after{
+    content:""; position:absolute; inset:auto 8px -10px auto; width:110px; height:110px;
+    background:conic-gradient(from 0deg, #60a5fa, #34d399, #fbbf24, #a78bfa, #60a5fa);
+    filter:blur(18px); opacity:.25; transform:rotate(18deg);
+  }
+  .brand-emoji{font-size:30px;position:relative;z-index:1}
+  .hero h1{margin:0;font-size:28px}
+  .hero p{margin:6px 0 0;color:var(--muted)}
+
+  /* Buttons grid */
+  .grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px
+  }
+  .tile{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;
+    box-shadow:var(--shadow);transition:.15s transform ease, .2s box-shadow ease;
+    min-height:82px;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(2,6,23,.12)}
+  .tile .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px}
+  .t1 .ico{background:#dbeafe}
+  .t2 .ico{background:#dcfce7}
+  .t3 .ico{background:#fef3c7}
+  .t4 .ico{background:#f3e8ff}
+  .tile .txt{display:flex;flex-direction:column}
+  .tile .title{font-weight:700}
+  .tile .desc{font-size:13px;color:var(--muted)}
+
+  /* Sections (pages) */
+  .page{display:none;margin-top:18px}
+  .page.active{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px
+  }
+  .page h2{margin:0 0 12px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .back{
+    border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer
+  }
+
+  /* Tables */
+  table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:16px}
+  thead th{background:#f8fafc;text-align:right;padding:12px;border-bottom:1px solid var(--line);font-weight:700}
+  tbody td{padding:12px;border-bottom:1px solid #f1f5f9}
+  tbody tr:last-child td{border-bottom:none}
+  .empty{padding:14px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:16px;background:#fafafa}
+
+  /* Admin floating button */
+  .admin-fab{
+    position:fixed;inset:auto 18px 18px auto;z-index:20;
+    background:#111827;color:#fff;border:none;border-radius:999px;
+    padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:8px;
+    box-shadow:0 14px 36px rgba(0,0,0,.18);cursor:pointer;opacity:.9
+  }
+  .admin-fab:hover{opacity:1}
+
+  /* Admin panel */
+  .admin-section .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .admin-section form{display:grid;gap:10px}
+  label{font-size:13px;color:var(--muted)}
+  input[type="text"], input[type="date"], input[type="number"]{
+    padding:12px;border:1px solid var(--line);border-radius:12px;width:100%;background:#fff
+  }
+  input[type="file"]{border:1px dashed var(--line);padding:12px;border-radius:12px;background:#fff}
+  .btn{
+    background:var(--brand);color:#fff;border:none;border-radius:12px;padding:12px 14px;cursor:pointer
+  }
+  .btn.alt{background:#111827}
+  .btn.warn{background:#ef4444}
+  .thumb{width:80px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .fit-img{max-width:100%;border-radius:16px;border:1px solid var(--line)}
+  .note{font-size:12px;color:var(--muted)}
+
+  /* Footer spacing for fab */
+  .spacer{height:80px}
+
+  @media (max-width:640px){
+    .admin-section .grid-2{grid-template-columns:1fr}
+  }
+</style>
 </head>
 <body>
-  <header>
-    <h1>مرحبا بكم في تطبيق قسمنا!</h1>
-  </header>
 
-  <main>
-    <div class="buttons-container">
-      <button onclick="openPage('frouds')">الفروض</button>
-      <button onclick="openPage('exercises')">التمارين</button>
-      <button onclick="openPage('students')">أسماء التلاميذ</button>
-      <button onclick="openPage('timetable')">استعمال الزمن</button>
-    </div>
-  </main>
-
-  <footer>
-    <button id="light-btn">إضاءة</button>
-  </footer>
-
-  <!-- الصفحات الداخلية -->
-  <div id="frouds" class="page">
-    <h2>الفروض</h2>
-    <div class="table">
-      <p>موعد الفرض: ...</p>
-      <p>مادة الفرض: ...</p>
-    </div>
-    <button class="back-btn" onclick="closePage('frouds')">عودة</button>
-  </div>
-
-  <div id="exercises" class="page">
-    <h2>التمارين</h2>
-    <div class="table">
-      <div class="row">
-        <p>اسم المادة</p>
-        <p><button onclick="uploadImage('exercises')">أضف صورة</button></p>
+  <div class="container">
+    <!-- HOME -->
+    <section id="home" class="hero page active">
+      <div class="hero-top">
+        <div class="brand-badge">
+          <div class="brand-icon"><div class="brand-emoji">🎓</div></div>
+          <div>
+            <h1>مرحبًا بكم في تطبيق قسمي</h1>
+            <p>شاهد مواعيد الفروض والتمارين واستعمال الزمن وأسماء التلاميذ بسهولة.</p>
+          </div>
+        </div>
       </div>
-    </div>
-    <button class="back-btn" onclick="closePage('exercises')">عودة</button>
-  </div>
 
-  <div id="students" class="page">
-    <h2>أسماء التلاميذ</h2>
-    <div class="table">
-      <div class="row">
-        <p>اسم التلميذ</p>
-        <p>النسبة</p>
-        <p>رقم التلميذ</p>
+      <div class="grid" style="margin-top:18px">
+        <div class="tile t1" onclick="go('exams')">
+          <div class="ico">📝</div>
+          <div class="txt">
+            <div class="title">الفروض</div>
+            <div class="desc">مادة + موعد (عرض فقط)</div>
+          </div>
+        </div>
+
+        <div class="tile t2" onclick="go('exercises')">
+          <div class="ico">📚</div>
+          <div class="txt">
+            <div class="title">التمارين</div>
+            <div class="desc">مادة + صورة التمرين</div>
+          </div>
+        </div>
+
+        <div class="tile t3" onclick="go('timetable')">
+          <div class="ico">⏰</div>
+          <div class="txt">
+            <div class="title">استعمال الزمن</div>
+            <div class="desc">صورة يضعها المدير</div>
+          </div>
+        </div>
+
+        <div class="tile t4" onclick="go('students')">
+          <div class="ico">👨‍🎓</div>
+          <div class="txt">
+            <div class="title">أسماء التلاميذ</div>
+            <div class="desc">اسم + نسب + رقم</div>
+          </div>
+        </div>
       </div>
-    </div>
-    <button class="back-btn" onclick="closePage('students')">عودة</button>
+
+      <div style="margin-top:14px" class="note">التلميذ يشاهد فقط. التعديلات من زر الإدارة أسفل الشاشة.</div>
+    </section>
+
+    <!-- EXAMS -->
+    <section id="exams" class="page">
+      <div class="card">
+        <div class="toolbar">
+          <button class="back" onclick="go('home')">← رجوع</button>
+          <h2 style="margin:0">الفروض (عرض)</h2>
+        </div>
+        <div id="examsTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- EXERCISES -->
+    <section id="exercises" class="page">
+      <div class="card">
+        <div class="toolbar">
+          <button class="back" onclick="go('home')">← رجوع</button>
+          <h2 style="margin:0">التمارين (عرض)</h2>
+        </div>
+        <div id="exercisesTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- TIMETABLE -->
+    <section id="timetable" class="page">
+      <div class="card">
+        <div class="toolbar">
+          <button class="back" onclick="go('home')">← رجوع</button>
+          <h2 style="margin:0">استعمال الزمن (صورة)</h2>
+        </div>
+        <div id="timetableWrap"></div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section id="students" class="page">
+      <div class="card">
+        <div class="toolbar">
+          <button class="back" onclick="go('home')">← رجوع</button>
+          <h2 style="margin:0">أسماء التلاميذ (عرض)</h2>
+        </div>
+        <div id="studentsTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin" class="page admin-section">
+      <div class="card">
+        <div class="toolbar">
+          <button class="back" onclick="go('home')">← رجوع</button>
+          <h2 style="margin:0">الإدارة</h2>
+        </div>
+
+        <div id="adminGate" style="display:none">
+          <p>أدخل كلمة المرور للدخول إلى الإدارة.</p>
+          <input id="adminPass" type="password" placeholder="كلمة المرور (200908)" />
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button class="btn" onclick="tryLogin()">دخول</button>
+          </div>
+          <div class="note" style="margin-top:8px">التلميذ لا يمكنه التعديل.</div>
+        </div>
+
+        <div id="adminPanel" style="display:none">
+          <div class="grid-2">
+            <!-- Exams form -->
+            <div class="card" style="padding:14px">
+              <h3 style="margin:0 0 8px">إضافة فرض</h3>
+              <form onsubmit="addExam(event)">
+                <div>
+                  <label>اسم المادة</label>
+                  <input id="examSubject" type="text" required placeholder="مثال: رياضيات" />
+                </div>
+                <div>
+                  <label>تاريخ الفرض</label>
+                  <input id="examDate" type="date" required />
+                </div>
+                <button class="btn">إضافة للائحة</button>
+              </form>
+              <div style="height:8px"></div>
+              <button class="btn alt" onclick="clearExams()">حذف كل الفروض</button>
+            </div>
+
+            <!-- Exercises form -->
+            <div class="card" style="padding:14px">
+              <h3 style="margin:0 0 8px">إضافة تمرين</h3>
+              <form onsubmit="addExercise(event)">
+                <div>
+                  <label>اسم المادة</label>
+                  <input id="exSubject" type="text" required placeholder="مثال: علوم الحياة" />
+                </div>
+                <div>
+                  <label>صورة التمرين</label>
+                  <input id="exImage" type="file" accept="image/*" required />
+                </div>
+                <button class="btn">إضافة للائحة</button>
+              </form>
+              <div style="height:8px"></div>
+              <button class="btn alt" onclick="clearExercises()">حذف كل التمارين</button>
+            </div>
+
+            <!-- Timetable image -->
+            <div class="card" style="padding:14px">
+              <h3 style="margin:0 0 8px">استعمال الزمن (صورة فقط)</h3>
+              <form onsubmit="saveTimetable(event)">
+                <div>
+                  <label>ارفع صورة استعمال الزمن</label>
+                  <input id="ttImage" type="file" accept="image/*" required />
+                </div>
+                <button class="btn">حفظ الصورة</button>
+              </form>
+              <div style="height:8px"></div>
+              <button class="btn alt" onclick="removeTimetable()">حذف الصورة</button>
+            </div>
+
+            <!-- Students form -->
+            <div class="card" style="padding:14px">
+              <h3 style="margin:0 0 8px">إضافة تلميذ</h3>
+              <form onsubmit="addStudent(event)">
+                <div>
+                  <label>اسم التلميذ</label>
+                  <input id="stName" type="text" required placeholder="مثال: أحمد علي" />
+                </div>
+                <div>
+                  <label>نِسَب (التقدير/النقطة)</label>
+                  <input id="stGrade" type="text" required placeholder="مثال: 16/20" />
+                </div>
+                <div>
+                  <label>رقم التلميذ</label>
+                  <input id="stNumber" type="number" required placeholder="مثال: 12" />
+                </div>
+                <button class="btn">إضافة للائحة</button>
+              </form>
+              <div style="height:8px"></div>
+              <button class="btn alt" onclick="clearStudents()">حذف كل الأسماء</button>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+          <button class="btn warn" onclick="wipeAll()">مسح كل البيانات (حذر)</button>
+          <div class="note" style="margin-top:6px">
+            كل البيانات تُحفظ محليًا على هذا الجهاز في <b>localStorage</b>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="spacer"></div>
   </div>
 
-  <div id="timetable" class="page">
-    <h2>استعمال الزمن</h2>
-    <p>يمكنك وضع صورة هنا</p>
-    <button class="back-btn" onclick="closePage('timetable')">عودة</button>
-  </div>
+  <!-- Admin floating button -->
+  <button class="admin-fab" onclick="go('admin')">🔒 الإدارة</button>
 
-  <script src="script.js"></script>
+<script>
+  // --- Simple Router ---
+  const pages = ["home","exams","exercises","timetable","students","admin"];
+  function go(id){
+    pages.forEach(p=>document.getElementById(p).classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id==="admin"){renderAdminGate()} else {renderPublic(id)}
+  }
+
+  // --- Storage Keys ---
+  const K = {
+    EXAMS:"cls_exams",
+    EXERCISES:"cls_exercises",
+    STUDENTS:"cls_students",
+    TIMETABLE:"cls_timetable",
+    ADMIN_OK:"cls_admin_ok"
+  };
+
+  // --- Helpers ---
+  const qs = (sel,root=document)=>root.querySelector(sel);
+  const qsa = (sel,root=document)=>[...root.querySelectorAll(sel)];
+
+  function load(key, fallback){
+    try{
+      const v = localStorage.getItem(key);
+      if(!v) return fallback;
+      return JSON.parse(v);
+    }catch{ return fallback }
+  }
+  function save(key, val){
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  function renderPublic(id){
+    if(id==="exams") renderExams();
+    if(id==="exercises") renderExercises();
+    if(id==="timetable") renderTimetable();
+    if(id==="students") renderStudents();
+  }
+
+  // --- Public Renders ---
+  function renderExams(){
+    const data = load(K.EXAMS, []);
+    const wrap = qs("#examsTableWrap");
+    if(!data.length){
+      wrap.innerHTML = `<div class="empty">لا توجد فروض بعد.</div>`;
+      return;
+    }
+    data.sort((a,b)=> (a.date||"") > (b.date||"") ? 1 : -1);
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>المادة</th><th>موعد الفرض</th></tr></thead>
+        <tbody>
+          ${data.map(r=>`<tr><td>${escapeHTML(r.subject||"")}</td><td>${escapeHTML(r.date||"")}</td></tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  function renderExercises(){
+    const data = load(K.EXERCISES, []);
+    const wrap = qs("#exercisesTableWrap");
+    if(!data.length){
+      wrap.innerHTML = `<div class="empty">لا توجد تمارين بعد.</div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>المادة</th><th>الصورة</th></tr></thead>
+        <tbody>
+          ${data.map(r=>`
+            <tr>
+              <td>${escapeHTML(r.subject||"")}</td>
+              <td>${r.img ? `<a href="${r.img}" target="_blank" title="فتح الصورة"><img class="thumb" src="${r.img}" alt="تمرين"/></a>`:"—"}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  function renderTimetable(){
+    const data = load(K.TIMETABLE, null);
+    const wrap = qs("#timetableWrap");
+    if(!data){
+      wrap.innerHTML = `<div class="empty">لا توجد صورة لاستعمال الزمن بعد.</div>`;
+      return;
+    }
+    wrap.innerHTML = `<img class="fit-img" src="${data}" alt="استعمال الزمن" />`;
+  }
+
+  function renderStudents(){
+    const data = load(K.STUDENTS, []);
+    const wrap = qs("#studentsTableWrap");
+    if(!data.length){
+      wrap.innerHTML = `<div class="empty">لا توجد أسماء بعد.</div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>اسم التلميذ</th><th>النِسَب</th><th>الرقم</th></tr></thead>
+        <tbody>
+          ${data.map(r=>`<tr>
+            <td>${escapeHTML(r.name||"")}</td>
+            <td>${escapeHTML(r.grade||"")}</td>
+            <td>${escapeHTML(String(r.number||""))}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  // --- Admin Gate / Panel ---
+  const PASS = "200908";
+
+  function renderAdminGate(){
+    const ok = load(K.ADMIN_OK,false);
+    qs("#adminGate").style.display = ok ? "none" : "block";
+    qs("#adminPanel").style.display = ok ? "block" : "none";
+  }
+
+  function tryLogin(){
+    const input = qs("#adminPass").value.trim();
+    if(input === PASS){
+      save(K.ADMIN_OK,true);
+      renderAdminGate();
+      alert("تم فتح لوحة الإدارة بنجاح.");
+    }else{
+      alert("كلمة المرور غير صحيحة.");
+    }
+  }
+
+  // --- Admin Actions ---
+  function addExam(e){
+    e.preventDefault();
+    const subject = qs("#examSubject").value.trim();
+    const date = qs("#examDate").value;
+    if(!subject || !date) return;
+    const data = load(K.EXAMS, []);
+    data.push({subject, date});
+    save(K.EXAMS, data);
+    e.target.reset();
+    alert("تمت إضافة الفرض.");
+  }
+
+  function clearExams(){
+    if(confirm("سيتم حذف كل الفروض، هل أنت متأكد؟")){
+      save(K.EXAMS, []);
+      alert("تم الحذف.");
+    }
+  }
+
+  function addExercise(e){
+    e.preventDefault();
+    const subject = qs("#exSubject").value.trim();
+    const file = qs("#exImage").files[0];
+    if(!subject || !file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = load(K.EXERCISES, []);
+      data.push({subject, img: reader.result});
+      save(K.EXERCISES, data);
+      e.target.reset();
+      alert("تمت إضافة التمرين.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearExercises(){
+    if(confirm("سيتم حذف كل التمارين، هل أنت متأكد؟")){
+      save(K.EXERCISES, []);
+      alert("تم الحذف.");
+    }
+  }
+
+  function saveTimetable(e){
+    e.preventDefault();
+    const file = qs("#ttImage").files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      localStorage.setItem(K.TIMETABLE, JSON.stringify(reader.result));
+      alert("تم حفظ صورة استعمال الزمن.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeTimetable(){
+    if(confirm("حذف صورة استعمال الزمن؟")){
+      localStorage.removeItem(K.TIMETABLE);
+      alert("تم الحذف.");
+    }
+  }
+
+  function addStudent(e){
+    e.preventDefault();
+    const name = qs("#stName").value.trim();
+    const grade = qs("#stGrade").value.trim();
+    const number = qs("#stNumber").value.trim();
+    if(!name || !grade || !number) return;
+    const data = load(K.STUDENTS, []);
+    data.push({name, grade, number});
+    save(K.STUDENTS, data);
+    e.target.reset();
+    alert("تمت إضافة التلميذ.");
+  }
+
+  function clearStudents(){
+    if(confirm("سيتم حذف كل أسماء التلاميذ، هل أنت متأكد؟")){
+      save(K.STUDENTS, []);
+      alert("تم الحذف.");
+    }
+  }
+
+  function wipeAll(){
+    if(confirm("سيتم مسح كل البيانات (فروض/تمارين/طلاب/استعمال الزمن). هل أنت متأكد؟")){
+      localStorage.removeItem(K.EXAMS);
+      localStorage.removeItem(K.EXERCISES);
+      localStorage.removeItem(K.STUDENTS);
+      localStorage.removeItem(K.TIMETABLE);
+      alert("تم المسح الكامل.");
+    }
+  }
+
+  // --- Security: lock admin when leaving page ---
+  window.addEventListener('hashchange', () => {});
+  // Optional: comment next line if تريد بقاء الإدارة مفتوحة بعد الإغلاق
+  // window.addEventListener('beforeunload', () => localStorage.removeItem(K.ADMIN_OK));
+
+  // --- Utilities ---
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  // Initial render for public tables on load
+  renderPublic('exams'); renderPublic('exercises'); renderPublic('timetable'); renderPublic('students');
+</script>
 </body>
 </html>
-body {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(to bottom, #f9f9f9, #d3e0ea);
-  margin: 0;
-  padding: 0;
-  text-align: center;
-}
-
-header h1 {
-  color: #333;
-  margin: 20px 0;
-}
-
-.buttons-container button,
-.back-btn,
-#light-btn {
-  display: block;
-  margin: 15px auto;
-  padding: 15px 30px;
-  font-size: 18px;
-  border: none;
-  border-radius: 10px;
-  background-color: #4CAF50;
-  color: white;
-  cursor: pointer;
-}
-
-.buttons-container button:hover,
-.back-btn:hover,
-#light-btn:hover {
-  background-color: #45a049;
-}
-
-.page {
-  display: none;
-  padding: 20px;
-}
-
-.table {
-  margin: 20px auto;
-  text-align: center;
-}
-
-.row {
-  display: flex;
-  justify-content: space-around;
-  margin: 10px 0;
-}
-
-function openPage(pageId) {
-  document.getElementById(pageId).style.display = "block";
-}
-
-function closePage(pageId) {
-  document.getElementById(pageId).style.display = "none";
-}
-
-// زر الإضاءة
-document.getElementById("light-btn").addEventListener("click", function() {
-  document.body.style.background = "white";
-  alert("تم تفعيل الإضاءة");
-});
-
-// وظيفة إضافة صورة (سوف تفتح نافذة اختيار ملف)
-function uploadImage(sectionId) {
-  let input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'image/*';
-  input.onchange = e => {
-    let file = e.target.files[0];
-    alert(`تم اختيار الصورة: ${file.name} لقسم ${sectionId}`);
-  }
-  input.click();
-}
