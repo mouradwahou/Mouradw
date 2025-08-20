@@ -68,3 +68,77 @@
   <script src="script.js"></script>
 </body>
 </html>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom, #f9f9f9, #d3e0ea);
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+header h1 {
+  color: #333;
+  margin: 20px 0;
+}
+
+.buttons-container button,
+.back-btn,
+#light-btn {
+  display: block;
+  margin: 15px auto;
+  padding: 15px 30px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  background-color: #4CAF50;
+  color: white;
+  cursor: pointer;
+}
+
+.buttons-container button:hover,
+.back-btn:hover,
+#light-btn:hover {
+  background-color: #45a049;
+}
+
+.page {
+  display: none;
+  padding: 20px;
+}
+
+.table {
+  margin: 20px auto;
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0;
+}
+
+function openPage(pageId) {
+  document.getElementById(pageId).style.display = "block";
+}
+
+function closePage(pageId) {
+  document.getElementById(pageId).style.display = "none";
+}
+
+// زر الإضاءة
+document.getElementById("light-btn").addEventListener("click", function() {
+  document.body.style.background = "white";
+  alert("تم تفعيل الإضاءة");
+});
+
+// وظيفة إضافة صورة (سوف تفتح نافذة اختيار ملف)
+function uploadImage(sectionId) {
+  let input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = e => {
+    let file = e.target.files[0];
+    alert(`تم اختيار الصورة: ${file.name} لقسم ${sectionId}`);
+  }
+  input.click();
+}
